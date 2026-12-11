@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desert Air HVAC — Get a Fast Quote (Demo)</title>
+<meta name="description" content="Demo build: a speed-to-lead quote form connected to an n8n automation.">
+<style>
+  :root {
+    --sand: #faf6f0;
+    --card: #ffffff;
+    --ink: #1c1917;
+    --muted: #6b6259;
+    --line: #e7dfd4;
+    --accent: #c2410c;
+    --accent-dark: #9a3412;
+    --ok: #15803d;
+    --err: #b91c1c;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--sand);
+    color: var(--ink);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .demo-bar {
+    background: var(--ink);
+    color: #f5f0e8;
+    text-align: center;
+    font-size: 13px;
+    padding: 8px 16px;
+  }
+  .demo-bar strong { color: #fdba74; }
+  header {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 20px 20px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .logo { font-weight: 800; font-size: 20px; letter-spacing: -0.02em; }
+  .logo span { color: var(--accent); }
+  .phone-link { color: var(--ink); text-decoration: none; font-weight: 600; font-size: 15px; }
+  main {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 32px 20px 56px;
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 48px;
+    align-items: start;
+  }
+  .hero h1 {
+    font-size: clamp(32px, 5vw, 48px);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    margin: 12px 0 16px;
+  }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .eyebrow {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent-dark);
+    background: #ffedd5;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .hero p.lead { font-size: 18px; color: var(--muted); max-width: 30em; margin: 0 0 28px; }
+  .perks { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+  .perks li { display: flex; gap: 12px; align-items: flex-start; font-size: 16px; }
+  .perks .dot {
+    flex: 0 0 26px; height: 26px; border-radius: 50%;
+    background: var(--accent); color: #fff; font-size: 14px; font-weight: 700;
+    display: grid; place-items: center;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 28px;
+    box-shadow: 0 1px 2px rgba(28,25,23,.04), 0 12px 32px -12px rgba(28,25,23,.12);
+  }
+  .card h2 { margin: 0 0 4px; font-size: 22px; letter-spacing: -0.01em; }
+  .card .sub { margin: 0 0 22px; color: var(--muted); font-size: 15px; }
+  .field { margin-bottom: 16px; }
+  label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  label .opt { font-weight: 400; color: var(--muted); }
+  input, select, textarea {
+    width: 100%;
+    font: inherit;
+    font-size: 16px; /* 16px stops iOS from zooming in */
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid #d6ccbf;
+    border-radius: 10px;
+    padding: 12px 14px;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  textarea { min-height: 96px; resize: vertical; }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(194,65,12,.15);
+  }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .consent { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: var(--muted); margin: 4px 0 20px; }
+  .consent input { width: 18px; height: 18px; margin-top: 2px; flex: 0 0 18px; accent-color: var(--accent); }
+  .consent label { font-weight: 400; margin: 0; }
+  .error-text { color: var(--err); font-size: 13px; margin-top: 6px; display: none; }
+  .field.invalid input, .field.invalid select { border-color: var(--err); }
+  .field.invalid .error-text { display: block; }
+  button {
+    width: 100%;
+    font: inherit;
+    font-size: 17px;
+    font-weight: 700;
+    color: #fff;
+    background: var(--accent);
+    border: 0;
+    border-radius: 10px;
+    padding: 15px;
+    cursor: pointer;
+    transition: background .15s, transform .05s;
+  }
+  button:hover { background: var(--accent-dark); }
+  button:active { transform: translateY(1px); }
+  button[disabled] { opacity: .7; cursor: wait; }
+  .fine { text-align: center; font-size: 13px; color: var(--muted); margin: 14px 0 0; }
+  .banner { border-radius: 10px; padding: 12px 14px; font-size: 14px; margin-bottom: 18px; display: none; }
+  .banner.show { display: block; }
+  .banner.err { background: #fef2f2; color: var(--err); border: 1px solid #fecaca; }
+  .banner.warn { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+  .success { text-align: center; padding: 24px 8px; display: none; }
+  .success.show { display: block; }
+  .success .check {
+    width: 64px; height: 64px; border-radius: 50%; margin: 0 auto 16px;
+    background: #dcfce7; color: var(--ok); font-size: 32px; display: grid; place-items: center;
+  }
+  .success h2 { margin: 0 0 8px; }
+  .success p { color: var(--muted); margin: 0; }
+  footer { text-align: center; font-size: 13px; color: var(--muted); padding: 0 20px 32px; }
+  @media (max-width: 860px) {
+    main { grid-template-columns: 1fr; gap: 32px; padding-top: 20px; }
+    .card { padding: 22px; }
+  }
+  @media (max-width: 420px) {
+    .row { grid-template-columns: 1fr; gap: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="demo-bar"><strong>Demo build</strong> · Desert Air HVAC is a fictional business used to show a speed-to-lead automation.</div>
+
+<header>
+  <div class="logo">Desert Air <span>HVAC</span></div>
+  <a class="phone-link" href="tel:+16025550142">(602) 555-0142</a>
+</header>
+
+<main>
+  <section class="hero">
+    <span class="eyebrow">Phoenix · Same-day service</span>
+    <h1>AC out? We'll text you back in <em>under 60 seconds.</em></h1>
+    <p class="lead">Tell us what's going on. You'll get a text from our team right away, day or night, so you're never left waiting in the heat.</p>
+    <ul class="perks">
+      <li><span class="dot">1</span><span>Fill out the quick form (30 seconds)</span></li>
+      <li><span class="dot">2</span><span>Get a text from us almost instantly</span></li>
+      <li><span class="dot">3</span><span>Reply YES to book a technician</span></li>
+    </ul>
+  </section>
+
+  <section class="card" aria-live="polite">
+    <div id="form-wrap">
+      <h2>Get a fast quote</h2>
+      <p class="sub">No obligation. We reply by text right away.</p>
+
+      <div id="banner" class="banner" role="alert"></div>
+
+      <form id="lead-form" novalidate>
+        <div class="field" data-field="name">
+          <label for="name">Full name</label>
+          <input id="name" name="name" autocomplete="name" required maxlength="80">
+          <div class="error-text">Please enter your name.</div>
+        </div>
+
+        <div class="row">
+          <div class="field" data-field="phone">
+            <label for="phone">Mobile phone</label>
+            <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(602) 555-0123" required>
+            <div class="error-text">Enter a 10-digit US mobile number.</div>
+          </div>
+          <div class="field" data-field="email">
+            <label for="email">Email <span class="opt">(optional)</span></label>
+            <input id="email" name="email" type="email" autocomplete="email" maxlength="120">
+            <div class="error-text">That email doesn't look right.</div>
+          </div>
+        </div>
+
+        <div class="field" data-field="service">
+          <label for="service">What do you need?</label>
+          <select id="service" name="service" required>
+            <option value="">Choose one…</option>
+            <option>AC repair</option>
+            <option>Heating repair</option>
+            <option>New system install</option>
+            <option>Maintenance / tune-up</option>
+            <option>Something else</option>
+          </select>
+          <div class="error-text">Pick the closest option.</div>
+        </div>
+
+        <div class="field" data-field="message">
+          <label for="message">Tell us a bit more <span class="opt">(optional)</span></label>
+          <textarea id="message" name="message" maxlength="1000" placeholder="e.g. AC is running but blowing warm air since this afternoon"></textarea>
+        </div>
+
+        <!-- Honeypot: hidden from people, bots fill it in. Leave it empty. -->
+        <div class="hp" aria-hidden="true">
+          <label for="company_website">Company website</label>
+          <input id="company_website" name="company_website" tabindex="-1" autocomplete="off">
+        </div>
+
+        <div class="field consent" data-field="consent">
+          <input id="consent" name="consent" type="checkbox" value="yes" required>
+          <label for="consent">I agree to receive text messages from Desert Air HVAC about my request. Msg &amp; data rates may apply. Reply STOP to opt out.</label>
+        </div>
+        <div class="error-text" id="consent-error" style="margin:-14px 0 16px">Please agree to receive texts so we can reply.</div>
+
+        <button type="submit" id="submit">Text me a quote</button>
+        <p class="fine">Typical reply time: under 60 seconds</p>
+      </form>
+    </div>
+
+    <div id="success" class="success">
+      <div class="check">✓</div>
+      <h2>Got it, <span id="first-name">thanks</span>!</h2>
+      <p>Check your phone. We're texting you right now.</p>
+    </div>
+  </section>
+</main>
+
+<footer>© Desert Air HVAC (fictional demo) · Built with n8n automation</footer>
+
+<script>
+  // ⚙️ CONFIG: paste your n8n webhook URL here (use the Production URL once the workflow is active).
+  const WEBHOOK_URL = "PASTE_YOUR_N8N_WEBHOOK_URL_HERE";
+
+  const form = document.getElementById("lead-form");
+  const banner = document.getElementById("banner");
+  const submitBtn = document.getElementById("submit");
+
+  if (!WEBHOOK_URL.startsWith("http")) {
+    showBanner("warn", "Setup needed: paste your n8n webhook URL into WEBHOOK_URL in index.html.");
+  }
+
+  function showBanner(kind, text) {
+    banner.className = "banner show " + kind;
+    banner.textContent = text;
+  }
+
+  function digitsOnly(v) { return v.replace(/\D/g, ""); }
+
+  function validPhone(v) {
+    const d = digitsOnly(v);
+    return d.length === 10 || (d.length === 11 && d.startsWith("1"));
+  }
+
+  function setInvalid(name, bad) {
+    const el = form.querySelector('[data-field="' + name + '"]');
+    if (el) el.classList.toggle("invalid", bad);
+  }
+
+  function validate(data) {
+    const errors = {
+      name: data.name.trim().length < 2,
+      phone: !validPhone(data.phone),
+      email: data.email.trim() !== "" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email.trim()),
+      service: !data.service,
+    };
+    Object.entries(errors).forEach(([k, bad]) => setInvalid(k, bad));
+    const consentBad = !data.consent;
+    document.getElementById("consent-error").style.display = consentBad ? "block" : "none";
+    return !Object.values(errors).some(Boolean) && !consentBad;
+  }
+
+  // Format phone as the user types: (602) 555-0123
+  document.getElementById("phone").addEventListener("input", (e) => {
+    let d = digitsOnly(e.target.value);
+    if (d.length === 11 && d.startsWith("1")) d = d.slice(1);
+    d = d.slice(0, 10);
+    let out = d;
+    if (d.length > 6) out = "(" + d.slice(0, 3) + ") " + d.slice(3, 6) + "-" + d.slice(6);
+    else if (d.length > 3) out = "(" + d.slice(0, 3) + ") " + d.slice(3);
+    e.target.value = out;
+  });
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    banner.className = "banner";
+
+    const fd = new FormData(form);
+    const data = {
+      name: (fd.get("name") || "").toString(),
+      phone: (fd.get("phone") || "").toString(),
+      email: (fd.get("email") || "").toString(),
+      service: (fd.get("service") || "").toString(),
+      message: (fd.get("message") || "").toString(),
+      company_website: (fd.get("company_website") || "").toString(),
+      consent: fd.get("consent") ? "yes" : "",
+      page: location.href,
+    };
+
+    if (!validate(data)) return;
+
+    if (!WEBHOOK_URL.startsWith("http")) {
+      showBanner("err", "This form isn't connected yet. Add your n8n webhook URL in index.html.");
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Sending…";
+
+    try {
+      // Sent as form-encoded data: a "simple" request, so browsers skip the CORS preflight.
+      const res = await fetch(WEBHOOK_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams(data).toString(),
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+
+      document.getElementById("first-name").textContent = data.name.trim().split(/\s+/)[0];
+      document.getElementById("form-wrap").style.display = "none";
+      document.getElementById("success").classList.add("show");
+    } catch (err) {
+      console.error(err);
+      showBanner("err", "Something went wrong sending your request. Please call us at (602) 555-0142.");
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Text me a quote";
+    }
+  });
+</script>
+</body>
+</html>
